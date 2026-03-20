@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GigShield — AI Parametric Insurance</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --brand: #0F4C75;
+  --brand2: #1B6CA8;
+  --accent: #00D4AA;
+  --accent2: #00B894;
+  --warn: #FDCB6E;
+  --danger: #E17055;
+  --danger2: #D63031;
+  --bg: #0A0E1A;
+  --bg2: #0F1629;
+  --bg3: #152035;
+  --card: #1A2540;
+  --card2: #1E2D4A;
+  --border: rgba(255,255,255,0.08);
+  --text: #F0F4FF;
+  --muted: rgba(240,244,255,0.55);
+  --muted2: rgba(240,244,255,0.3);
+  --green: #00D4AA;
+  --yellow: #FDCB6E;
+  --red: #E17055;
+  --blue: #74B9FF;
+  --purple: #A29BFE;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --r: 14px;
+  --r2: 20px;
+  --r3: 28px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1,h2,h3,h4,h5 { font-family: var(--font-head); }
+
+/* ===== LAYOUT ===== */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* NAV TABS */
+.tab-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(10,14,26,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 20px;
+}
+
+.tab-nav .logo {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 20px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-right: 20px;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text); background: var(--card); }
+.tab-btn.active {
+  background: var(--brand2);
+  color: white;
+  border-color: var(--brand2);
+}
+
+.tab-badge {
+  display: inline-block;
+  background: var(--danger);
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 20px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* SCREENS */
+.screen {
+  display: none;
+  padding-top: 60px;
+  min-height: 100vh;
+  width: 100%;
+}
+.screen.active { display: block; }
+
+/* ===== ONBOARDING ===== */
+.onboard-hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px 120px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.onboard-hero::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,212,170,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-icon-wrap {
+  width: 100px; height: 100px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--brand), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.hero-icon-wrap::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 31px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  z-index: -1;
+  opacity: 0.5;
+}
+
+.hero-title {
+  font-family: var(--font-head);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffffff, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-sub {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 360px;
+  margin-bottom: 40px;
+}
+
+.steps-row {
+  display: flex;
+  gap: 0;
+  margin-bottom: 48px;
+  max-width: 420px;
+  width: 100%;
+}
+
+.step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.step-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: -50%;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, var(--accent2), var(--border));
+}
+
+.step-num {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--card2);
+  border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.step-label {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--brand2));
+  color: white;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 16px 40px;
+  border-radius: var(--r2);
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  max-width: 360px;
+  letter-spacing: 0.3px;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 15px;
+  padding: 12px 32px;
+  border-radius: var(--r2);
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 12px;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--muted2); }
+
+/* ===== MOBILE SCREENS WRAPPER ===== */
+.mobile-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px 80px;
+}
+
+.mobile-frame {
+  width: 100%;
+  max-width: 420px;
+}
+
+.section-header {
+  margin-bottom: 24px;
+}
+
+.section-header h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.section-header p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  padding: 14px 16px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input option { background: var(--bg2); }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card-sm {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+/* RISK METER */
+.risk-meter-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px;
+}
+
+.gauge-svg { width: 220px; height: 120px; }
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.risk-low { background: rgba(0,212,170,0.2); color: var(--accent); border: 1px solid rgba(0,212,170,0.4); }
+.risk-med { background: rgba(253,203,110,0.2); color: var(--yellow); border: 1px solid rgba(253,203,110,0.4); }
+.risk-high { background: rgba(225,112,85,0.2); color: var(--red); border: 1px solid rgba(225,112,85,0.4); }
+
+/* STATUS INDICATORS */
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.dot-yellow { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+.dot-red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+/* STAT ROW */
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* WEATHER / AQI BARS */
+.meter-bar-wrap {
+  margin-bottom: 16px;
+}
+
+.meter-bar-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.meter-bar-track {
+  height: 8px;
+  background: var(--bg3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.meter-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+
+.fill-green { background: linear-gradient(to right, var(--accent2), var(--accent)); }
+.fill-yellow { background: linear-gradient(to right, #e0b040, var(--yellow)); }
+.fill-red { background: linear-gradient(to right, var(--danger), #c0392b); }
+
+/* ALERT CARD */
+.alert-card {
+  border-radius: var(--r2);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.alert-danger { background: rgba(225,112,85,0.15); border: 1px solid rgba(225,112,85,0.4); }
+.alert-warn { background: rgba(253,203,110,0.12); border: 1px solid rgba(253,203,110,0.3); }
+.alert-success { background: rgba(0,212,170,0.12); border: 1px solid rgba(0,212,170,0.3); }
+.alert-info { background: rgba(116,185,255,0.12); border: 1px solid rgba(116,185,255,0.3); }
+
+.alert-title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.alert-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+/* CLAIM STEPS */
+.claim-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.claim-step:last-child { border-bottom: none; }
+
+.step-check {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.check-done { background: rgba(0,212,170,0.2); color: var(--accent); border: 1px solid var(--accent); }
+.check-pend { background: rgba(253,203,110,0.2); color: var(--yellow); border: 1px solid var(--yellow); }
+
+/* PAYOUT SUCCESS */
+.payout-hero {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.payout-circle {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--brand2));
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px;
+  font-size: 56px;
+  position: relative;
+}
+
+.payout-circle::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), transparent);
+  z-index: -1;
+  opacity: 0.4;
+}
+
+.payout-amount {
+  font-family: var(--font-head);
+  font-size: 52px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.txn-table { width: 100%; }
+.txn-table td { padding: 10px 0; }
+.txn-table td:first-child { color: var(--muted); font-size: 13px; }
+.txn-table td:last-child { text-align: right; font-size: 13px; font-weight: 500; }
+.txn-table tr { border-bottom: 1px solid var(--border); }
+.txn-table tr:last-child td { border: none; }
+
+/* PLAN CARDS */
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.plan-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--r2);
+  padding: 18px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.plan-card:hover { border-color: var(--muted2); }
+.plan-card.selected { border-color: var(--accent); background: rgba(0,212,170,0.08); }
+.plan-card .plan-level { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.plan-card .plan-price { font-family: var(--font-head); font-size: 26px; font-weight: 800; }
+.plan-card .plan-period { font-size: 11px; color: var(--muted); }
+.plan-card .plan-badge { font-size: 11px; background: rgba(0,212,170,0.2); color: var(--accent); padding: 3px 10px; border-radius: 20px; display: inline-block; margin-top: 10px; }
+
+.plan-best {
+  position: absolute;
+  top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* DASHBOARD */
+.dash-header {
+  background: linear-gradient(135deg, var(--bg2), var(--card));
+  border-bottom: 1px solid var(--border);
+  padding: 24px 20px 28px;
+}
+
+.dash-avatar {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--brand), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 18px;
+  margin-bottom: 14px;
+}
+
+.coverage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,212,170,0.15);
+  border: 1px solid rgba(0,212,170,0.3);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 50px;
+}
+
+/* DISRUPTION LOG */
+.disruption-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.disruption-item:last-child { border-bottom: none; }
+
+.disrupt-icon {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* ===== ADMIN DASHBOARD ===== */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: calc(100vh - 60px);
+}
+
+.admin-sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+}
+
+.sidebar-section {
+  margin-bottom: 24px;
+}
+
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted2);
+  padding: 0 20px;
+  margin-bottom: 8px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+}
+
+.sidebar-item:hover { color: var(--text); background: var(--card); }
+.sidebar-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(0,212,170,0.08); }
+
+.admin-content {
+  padding: 28px;
+  overflow-y: auto;
+}
+
+.admin-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.admin-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.admin-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.admin-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+}
+
+.admin-stat .as-icon {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.admin-stat .as-value {
+  font-family: var(--font-head);
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.admin-stat .as-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.admin-stat .as-change {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.admin-stat .up { color: var(--accent); }
+.admin-stat .down { color: var(--red); }
+
+/* POOL VISUAL */
+.pool-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.pool-card {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+}
+
+.pool-title {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pool-bar-wrap {
+  margin-bottom: 12px;
+}
+
+.pool-bar-track {
+  height: 12px;
+  background: var(--bg3);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.pool-fill-r {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--accent2), var(--accent));
+}
+
+.pool-fill-n {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--brand), var(--blue));
+}
+
+/* FRAUD ALERTS */
+.fraud-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.fraud-item:last-child { border-bottom: none; }
+
+.fraud-severity {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sev-high { background: rgba(225,112,85,0.2); color: var(--red); border: 1px solid rgba(225,112,85,0.4); }
+.sev-med { background: rgba(253,203,110,0.2); color: var(--yellow); border: 1px solid rgba(253,203,110,0.3); }
+.sev-low { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+
+/* ARCHITECTURE DIAGRAM */
+.arch-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.arch-layer {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+}
+
+.arch-layer-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.arch-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.arch-node {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* DEMO BUTTON */
+.demo-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: linear-gradient(135deg, var(--danger), #c0392b);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 14px 24px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 200;
+  box-shadow: 0 4px 20px rgba(225,112,85,0.4);
+  transition: all 0.2s;
+}
+.demo-fab:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(225,112,85,0.5); }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  background: var(--card2);
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  padding: 14px 20px;
+  font-size: 14px;
+  z-index: 300;
+  max-width: 300px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* CHIP */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip-green { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.25); }
+.chip-yellow { background: rgba(253,203,110,0.15); color: var(--yellow); border: 1px solid rgba(253,203,110,0.25); }
+.chip-red { background: rgba(225,112,85,0.15); color: var(--red); border: 1px solid rgba(225,112,85,0.25); }
+.chip-blue { background: rgba(116,185,255,0.15); color: var(--blue); border: 1px solid rgba(116,185,255,0.25); }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* PROGRESS RING */
+.prog-ring { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+.prog-ring svg { transform: rotate(-90deg); }
+.prog-ring .ring-val {
+  position: absolute;
+  inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* SCROLLABLE TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* CHART CARD */
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.chart-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.chart-card-head h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chart-card-head p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* LIVE INDICATOR */
+.live-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.live-dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+/* FLOW STEPS */
+.flow-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  position: relative;
+}
+
+.flow-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 42px;
+  width: 2px;
+  height: calc(100% - 20px);
+  background: linear-gradient(to bottom, var(--accent), var(--border));
+}
+
+.flow-icon-wrap {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.flow-content {
+  padding: 8px 0 24px;
+}
+
+.flow-content h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.flow-content p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ANIMATIONS */
+.fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bounce-in {
+  animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes bounceIn {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* RESPONSIVE TWEAKS */
+@media (max-width: 768px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar { display: none; }
+  .admin-grid-4 { grid-template-columns: 1fr 1fr; }
+  .admin-grid-2 { grid-template-columns: 1fr; }
+  .admin-grid-3 { grid-template-columns: 1fr; }
+  .plan-grid { grid-template-columns: 1fr; }
+  .pool-container { grid-template-columns: 1fr; }
+  .hero-title { font-size: 28px; }
+}
+
+/* ACTIVE SCREEN NAV */
+.screen-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(10,14,26,0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: none;
+  padding: 8px 0 12px;
+  z-index: 100;
+}
+
+.screen-nav.show { display: flex; justify-content: space-around; }
+
+.snav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 10px;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 4px 8px;
+}
+.snav-btn.active { color: var(--accent); }
+.snav-btn .snav-icon { font-size: 20px; }
+
+/* TRIGGER SIMULATION */
+.sim-panel {
+  background: rgba(225,112,85,0.08);
+  border: 1px dashed rgba(225,112,85,0.4);
+  border-radius: var(--r2);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.sim-panel h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--red);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sim-btn {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sim-btn:hover { border-color: var(--red); color: var(--red); }
+
+</style>
+</head>
+<body>
+
+<!-- TOP NAV TABS -->
+<nav class="tab-nav">
+  <div class="logo">⚡ GigShield</div>
+  <button class="tab-btn active" onclick="showScreen('onboard')">Home</button>
+  <button class="tab-btn" onclick="showScreen('register')">Register</button>
+  <button class="tab-btn" onclick="showScreen('risk')">Risk Profile</button>
+  <button class="tab-btn" onclick="showScreen('plan')">Plans</button>
+  <button class="tab-btn" onclick="showScreen('dashboard')">Dashboard</button>
+  <button class="tab-btn" onclick="showScreen('monitor')">Live Monitor</button>
+  <button class="tab-btn" onclick="showScreen('claim')">Claim <span class="tab-badge" id="claim-badge" style="display:none">1</span></button>
+  <button class="tab-btn" onclick="showScreen('payout')">Payout</button>
+  <button class="tab-btn" onclick="showScreen('admin')">Admin Panel</button>
+  <button class="tab-btn" onclick="showScreen('arch')">Architecture</button>
+</nav>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<!-- DEMO FAB -->
+<button class="demo-fab" onclick="runDemo()">
+  ⚡ Simulate Disruption
+</button>
+
+<!-- ===== SCREEN 1: ONBOARDING ===== -->
+<div class="screen active" id="screen-onboard">
+  <div class="onboard-hero">
+    <div class="hero-icon-wrap">🛡️</div>
+    <h1 class="hero-title">Income Protection<br>for Gig Workers</h1>
+    <p class="hero-sub">Get compensated automatically when heavy rain, pollution, or disruptions reduce your delivery earnings.</p>
+
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-label">AI Risk<br>Profiling</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-label">Smart<br>Detection</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-label">Instant<br>Payout</div>
+      </div>
+    </div>
+
+    <!-- Worker scenario card -->
+    <div class="card" style="max-width:380px;text-align:left;margin-bottom:32px;">
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">REAL WORKER SCENARIO</div>
+      <div style="display:flex;gap:12px;margin-bottom:10px;">
+        <div style="font-size:28px;">🌧️</div>
+        <div>
+          <div style="font-weight:600;margin-bottom:4px;">Heavy Rain in Mumbai</div>
+          <div style="font-size:13px;color:var(--muted);">Orders dropped 75% due to flooding</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;">
+        <div style="text-align:center">
+          <div style="font-size:11px;color:var(--muted)">Normal Earnings</div>
+          <div style="font-weight:700;color:var(--text);font-size:18px">₹800</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:11px;color:var(--muted)">Rain Day</div>
+          <div style="font-weight:700;color:var(--red);font-size:18px">₹200</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:11px;color:var(--muted)">Payout</div>
+          <div style="font-weight:700;color:var(--accent);font-size:18px">₹420</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform logos -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;">
+      <span class="chip chip-red">🔴 Zomato</span>
+      <span class="chip chip-yellow">🟡 Swiggy</span>
+      <span class="chip chip-green">🟢 Blinkit</span>
+      <span class="chip chip-blue">🔵 Amazon</span>
+      <span class="chip chip-blue">📦 Flipkart</span>
+      <span class="chip chip-green">⚡ Zepto</span>
+    </div>
+
+    <button class="btn-primary" onclick="showScreen('register')">Get Protected — Free Setup</button>
+    <button class="btn-ghost" onclick="showScreen('dashboard')">View Demo Dashboard</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: REGISTRATION ===== -->
+<div class="screen" id="screen-register">
+  <div class="mobile-wrap">
+    <div class="mobile-frame">
+      <div class="section-header">
+        <h2>Create Account</h2>
+        <p>Join 12,400+ gig workers already protected</p>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" placeholder="Raju Sharma" id="reg-name" value="Raju Sharma">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-input" placeholder="+91 98765 43210" id="reg-phone" value="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <select class="form-input" id="reg-city">
+            <option value="mumbai">Mumbai</option>
+            <option value="delhi">Delhi</option>
+            <option value="bangalore" selected>Bangalore</option>
+            <option value="chennai">Chennai</option>
+            <option value="hyderabad">Hyderabad</option>
+            <option value="kolkata">Kolkata</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Delivery Platform</label>
+          <select class="form-input" id="reg-platform">
+            <option value="zomato">🔴 Zomato</option>
+            <option value="swiggy" selected>🟡 Swiggy</option>
+            <option value="blinkit">🟢 Blinkit</option>
+            <option value="amazon">📦 Amazon</option>
+            <option value="zepto">⚡ Zepto</option>
+            <option value="flipkart">📦 Flipkart</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Average Daily Earnings (₹)</label>
+          <input type="number" class="form-input" placeholder="800" id="reg-earnings" value="800">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Daily Working Hours</label>
+          <select class="form-input" id="reg-hours">
+            <option>4 hours</option>
+            <option selected>8 hours</option>
+            <option>10 hours</option>
+            <option>12 hours</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card" style="background:rgba(0,212,170,0.06);border-color:rgba(0,212,170,0.2);">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)">
+          <span style="font-size:20px">🔐</span>
+          <span>Your data is encrypted and used only for AI risk profiling. We never share it with third parties.</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('risk')">Analyse My Risk Profile →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: AI RISK PROFILE ===== -->
+<div class="screen" id="screen-risk">
+  <div class="mobile-wrap">
+    <div class="mobile-frame">
+      <div class="section-header">
+        <h2>AI Risk Profile</h2>
+        <p>Powered by real-time weather & disruption data</p>
+      </div>
+
+      <div class="card risk-meter-wrap">
+        <div class="live-pulse" style="margin-bottom:12px">
+          <div class="live-dot"></div>
+          <span>AI Analysis Complete</span>
+        </div>
+        <svg class="gauge-svg" viewBox="0 0 220 120">
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00D4AA"/>
+              <stop offset="50%" stop-color="#FDCB6E"/>
+              <stop offset="100%" stop-color="#E17055"/>
+            </linearGradient>
+          </defs>
+          <!-- Background arc -->
+          <path d="M 20 100 A 90 90 0 0 1 200 100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="14" stroke-linecap="round"/>
+          <!-- Colored arc -->
+          <path d="M 20 100 A 90 90 0 0 1 200 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round"/>
+          <!-- Needle at ~62% (medium) -->
+          <line x1="110" y1="100" x2="60" y2="30" stroke="white" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="110" cy="100" r="8" fill="var(--card2)" stroke="white" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="10" y="115" fill="rgba(255,255,255,0.4)" font-size="11" font-family="DM Sans">LOW</text>
+          <text x="97" y="18" fill="rgba(255,255,255,0.4)" font-size="11" font-family="DM Sans">MED</text>
+          <text x="185" y="115" fill="rgba(255,255,255,0.4)" font-size="11" font-family="DM Sans">HIGH</text>
+        </svg>
+        <div style="font-family:'Syne',sans-serif;font-size:42px;font-weight:800;margin-top:-10px">62<span style="font-size:22px;color:var(--muted)">/100</span></div>
+        <div class="risk-badge risk-med">⚠️ Medium Risk Level</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-label">Location Risk</div>
+          <div class="stat-value" style="color:var(--yellow)">Moderate</div>
+          <div class="stat-sub">Bangalore West Zone</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rain Disruptions</div>
+          <div class="stat-value">14</div>
+          <div class="stat-sub">days/year avg</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">AQI Risk</div>
+          <div class="stat-value" style="color:var(--red)">High</div>
+          <div class="stat-sub">AQI avg: 285</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Income at Risk</div>
+          <div class="stat-value" style="color:var(--accent)">₹1,680</div>
+          <div class="stat-sub">monthly exposure</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+          <span>🤖</span> AI Risk Factors
+        </div>
+        <div class="disruption-item">
+          <div class="disrupt-icon" style="background:rgba(116,185,255,0.15)">🌧️</div>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">Monsoon Zone</div>
+            <div style="font-size:12px;color:var(--muted)">High rainfall Jun–Sep</div>
+          </div>
+          <span class="chip chip-red">+28pts</span>
+        </div>
+        <div class="disruption-item">
+          <div class="disrupt-icon" style="background:rgba(225,112,85,0.15)">💨</div>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">Industrial Pollution</div>
+            <div style="font-size:12px;color:var(--muted)">AQI spikes detected</div>
+          </div>
+          <span class="chip chip-yellow">+18pts</span>
+        </div>
+        <div class="disruption-item">
+          <div class="disrupt-icon" style="background:rgba(0,212,170,0.15)">📍</div>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">Route Reliability</div>
+            <div style="font-size:12px;color:var(--muted)">Good road coverage</div>
+          </div>
+          <span class="chip chip-green">−16pts</span>
+        </div>
+      </div>
+
+      <div class="alert-card alert-info">
+        <div style="font-size:13px;color:var(--blue)">💡 Based on your risk profile, we recommend the <strong>Medium Plan (₹40/week)</strong> which covers up to ₹500/day income loss.</div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('plan')">View Recommended Plans →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: PLANS ===== -->
+<div class="screen" id="screen-plan">
+  <div class="mobile-wrap">
+    <div class="mobile-frame">
+      <div class="section-header">
+        <h2>Choose Your Plan</h2>
+        <p>Weekly coverage — cancel anytime</p>
+      </div>
+
+      <div class="plan-grid" style="grid-template-columns:1fr">
+        <div class="plan-card" onclick="selectPlan(this,'low')">
+          <div class="plan-level">Low Risk</div>
+          <div style="display:flex;align-items:baseline;gap:4px;justify-content:center">
+            <div class="plan-price" style="color:var(--accent)">₹25</div>
+            <div class="plan-period">/week</div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--muted);text-align:left">
+            <div style="padding:4px 0">✓ Up to ₹300/day coverage</div>
+            <div style="padding:4px 0">✓ Rain & flood protection</div>
+            <div style="padding:4px 0">✓ 48hr payout processing</div>
+          </div>
+          <div class="plan-badge">Starter Shield</div>
+        </div>
+
+        <div class="plan-card selected" onclick="selectPlan(this,'med')" style="position:relative">
+          <div class="plan-best">⭐ Recommended</div>
+          <div class="plan-level">Medium Risk</div>
+          <div style="display:flex;align-items:baseline;gap:4px;justify-content:center">
+            <div class="plan-price" style="color:var(--yellow)">₹40</div>
+            <div class="plan-period">/week</div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--muted);text-align:left">
+            <div style="padding:4px 0">✓ Up to ₹500/day coverage</div>
+            <div style="padding:4px 0">✓ Rain, flood, AQI protection</div>
+            <div style="padding:4px 0">✓ 4hr instant UPI payout</div>
+            <div style="padding:4px 0">✓ Curfew & strike coverage</div>
+          </div>
+          <div class="plan-badge">Full Shield</div>
+        </div>
+
+        <div class="plan-card" onclick="selectPlan(this,'high')">
+          <div class="plan-level">High Risk</div>
+          <div style="display:flex;align-items:baseline;gap:4px;justify-content:center">
+            <div class="plan-price" style="color:var(--red)">₹60</div>
+            <div class="plan-period">/week</div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;color:var(--muted);text-align:left">
+            <div style="padding:4px 0">✓ Up to ₹800/day coverage</div>
+            <div style="padding:4px 0">✓ All disruption types</div>
+            <div style="padding:4px 0">✓ 1hr instant UPI payout</div>
+            <div style="padding:4px 0">✓ Priority fraud bypass</div>
+            <div style="padding:4px 0">✓ 24/7 support</div>
+          </div>
+          <div class="plan-badge">Elite Shield</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px">Pay via</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="background:var(--bg3);border:2px solid var(--accent);border-radius:12px;padding:12px;text-align:center;cursor:pointer">
+            <div style="font-size:20px;margin-bottom:4px">📱</div>
+            <div style="font-size:13px;font-weight:600">UPI</div>
+            <div style="font-size:11px;color:var(--muted)">GPay / PhonePe</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer;opacity:0.6">
+            <div style="font-size:20px;margin-bottom:4px">💳</div>
+            <div style="font-size:13px;font-weight:600">Card</div>
+            <div style="font-size:11px;color:var(--muted)">Debit/Credit</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="activatePlan()">Activate Plan — ₹40/week →</button>
+      <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">
+        🔒 Secured by Razorpay · Cancel anytime · No hidden fees
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 5: WORKER DASHBOARD ===== -->
+<div class="screen" id="screen-dashboard">
+  <div style="padding-top:60px">
+    <div class="dash-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="dash-avatar">RS</div>
+          <div style="font-size:13px;color:var(--muted)">Welcome back,</div>
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800">Raju Sharma</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <span class="coverage-pill"><span class="status-dot dot-green"></span> Coverage Active</span>
+            <span class="chip chip-yellow">Medium Plan · ₹40/wk</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--muted)">Protected Income</div>
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent)">₹500</div>
+          <div style="font-size:11px;color:var(--muted)">per day</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:20px">
+      <!-- Stat row -->
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-label">Claims This Month</div>
+          <div class="stat-value" style="color:var(--accent)">3</div>
+          <div class="stat-sub">₹1,260 received</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Next Renewal</div>
+          <div class="stat-value">5 days</div>
+          <div class="stat-sub">Auto-renews Mar 25</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Risk Score</div>
+          <div class="stat-value" style="color:var(--yellow)">62</div>
+          <div class="stat-sub">Medium level</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Saved</div>
+          <div class="stat-value" style="color:var(--accent)">₹3.2k</div>
+          <div class="stat-sub">Since joining</div>
+        </div>
+      </div>
+
+      <!-- Earnings chart -->
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div>
+            <h3>Weekly Earnings + Protection</h3>
+            <p>Actual vs. insured earnings</p>
+          </div>
+          <span class="chip chip-green">+₹1,260 recovered</span>
+        </div>
+        <div style="position:relative;height:200px">
+          <canvas id="earningsChart"></canvas>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:12px;height:12px;background:#1B6CA8;border-radius:2px;display:inline-block"></span>Earnings</span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:12px;height:12px;background:#00D4AA;border-radius:2px;display:inline-block"></span>Payout</span>
+        </div>
+      </div>
+
+      <!-- Recent disruptions -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div style="font-weight:600;font-size:15px">Recent Disruptions</div>
+          <span class="live-pulse"><div class="live-dot"></div>Live</span>
+        </div>
+        <div class="disruption-item">
+          <div class="disrupt-icon" style="background:rgba(116,185,255,0.15)">🌧️</div>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">Heavy Rainfall</div>
+            <div style="font-size:12px;color:var(--muted)">Mar 18 · 82mm · 6 hrs</div>
+          </div>
+          <div style="text-align:right">
+            <div style="color:var(--accent);font-weight:700">+₹420</div>
+            <div style="font-size:11px;color:var(--muted)">Paid</div>
+          </div>
+        </div>
+        <div class="disruption-item">
+          <div class="disrupt-icon" style="background:rgba(225,112,85,0.15)">💨</div>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">High Pollution Alert</div>
+            <div style="font-size:12px;color:var(--muted)">Mar 14 · AQI 320</div>
+          </div>
+          <div style="text-align:right">
+            <div style="color:var(--accent);font-weight:700">+₹380</div>
+            <div style="font-size:11px;color:var(--muted)">Paid</div>
+          </div>
+        </div>
+        <div class="disruption-item">
+          <div class="disrupt-icon" style="background:rgba(253,203,110,0.15)">🚫</div>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">Transport Strike</div>
+            <div style="font-size:12px;color:var(--muted)">Mar 10 · 12 hrs</div>
+          </div>
+          <div style="text-align:right">
+            <div style="color:var(--accent);font-weight:700">+₹460</div>
+            <div style="font-size:11px;color:var(--muted)">Paid</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 6: LIVE MONITOR ===== -->
+<div class="screen" id="screen-monitor">
+  <div class="mobile-wrap">
+    <div class="mobile-frame">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div>
+          <h2 style="font-size:24px;font-weight:800">Live Monitor</h2>
+          <p style="font-size:13px;color:var(--muted)">Bangalore · Real-time data</p>
+        </div>
+        <span class="live-pulse"><div class="live-dot"></div>Live</span>
+      </div>
+
+      <!-- Overall status -->
+      <div class="alert-card alert-danger" id="monitor-alert">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-title" style="color:var(--red)">Disruption Detected!</div>
+        <div style="font-size:13px;color:var(--muted)">Heavy rainfall exceeds threshold. Insurance protection is active.</div>
+        <div style="margin-top:12px">
+          <span class="chip chip-green">🛡️ Protection Active</span>
+        </div>
+      </div>
+
+      <!-- Weather -->
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          🌤️ Weather Conditions
+        </div>
+        
+        <div class="meter-bar-wrap">
+          <div class="meter-bar-label">
+            <span style="font-size:13px">🌧️ Rainfall</span>
+            <span style="font-size:13px;font-weight:600;color:var(--red)">82mm — HIGH</span>
+          </div>
+          <div class="meter-bar-track">
+            <div class="meter-bar-fill fill-red" style="width:82%"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Threshold: 50mm · Status: Exceeded ⚠️</div>
+        </div>
+
+        <div class="meter-bar-wrap">
+          <div class="meter-bar-label">
+            <span style="font-size:13px">🌡️ Temperature</span>
+            <span style="font-size:13px;font-weight:600">24°C — Normal</span>
+          </div>
+          <div class="meter-bar-track">
+            <div class="meter-bar-fill fill-green" style="width:40%"></div>
+          </div>
+        </div>
+
+        <div class="meter-bar-wrap">
+          <div class="meter-bar-label">
+            <span style="font-size:13px">💨 Wind Speed</span>
+            <span style="font-size:13px;font-weight:600;color:var(--yellow)">62 km/h — Moderate</span>
+          </div>
+          <div class="meter-bar-track">
+            <div class="meter-bar-fill fill-yellow" style="width:62%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AQI -->
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          💨 Air Quality Index (AQI)
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+          <div style="width:80px;height:80px;border-radius:50%;background:rgba(225,112,85,0.2);border:3px solid var(--red);display:flex;align-items:center;justify-content:center;flex-direction:column">
+            <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--red)">320</div>
+            <div style="font-size:9px;color:var(--red)">AQI</div>
+          </div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:var(--red)">Severe</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px">Threshold: 300</div>
+            <div style="font-size:13px;color:var(--muted)">Trigger: Active ✓</div>
+            <span class="chip chip-red" style="margin-top:8px">Insurance Triggered</span>
+          </div>
+        </div>
+
+        <div class="meter-bar-wrap">
+          <div class="meter-bar-label">
+            <span style="font-size:13px">PM2.5</span>
+            <span style="font-size:13px;font-weight:600;color:var(--red)">180 μg/m³</span>
+          </div>
+          <div class="meter-bar-track">
+            <div class="meter-bar-fill fill-red" style="width:90%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- City Alerts -->
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:14px">🚨 City Alerts</div>
+        <div class="disruption-item">
+          <span style="font-size:22px">🌊</span>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">Flood Warning — Zone 3</div>
+            <div style="font-size:12px;color:var(--muted)">Issued 2h ago · High severity</div>
+          </div>
+          <span class="chip chip-red">ACTIVE</span>
+        </div>
+        <div class="disruption-item">
+          <span style="font-size:22px">🚦</span>
+          <div style="flex:1">
+            <div style="font-weight:500;font-size:14px">Traffic Disruption</div>
+            <div style="font-size:12px;color:var(--muted)">Ring road closed · Low severity</div>
+          </div>
+          <span class="chip chip-yellow">WATCH</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('claim')">View Triggered Claim →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 7: CLAIM ===== -->
+<div class="screen" id="screen-claim">
+  <div class="mobile-wrap">
+    <div class="mobile-frame">
+      <div class="section-header">
+        <h2>Automatic Claim</h2>
+        <p>No manual filing required</p>
+      </div>
+
+      <div class="alert-card alert-warn">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:32px">🌧️</span>
+          <div>
+            <div class="alert-title" style="color:var(--yellow)">Heavy Rainfall Event</div>
+            <div style="font-size:13px;color:var(--muted)">March 20, 2024 · 14:30 IST</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trigger Details -->
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:14px;font-size:15px">📊 Trigger Details</div>
+        <table class="txn-table">
+          <tr>
+            <td>Event Type</td>
+            <td><span class="chip chip-blue">Heavy Rainfall</span></td>
+          </tr>
+          <tr>
+            <td>Rainfall Recorded</td>
+            <td><strong>82mm</strong></td>
+          </tr>
+          <tr>
+            <td>Threshold</td>
+            <td>50mm</td>
+          </tr>
+          <tr>
+            <td>Trigger Status</td>
+            <td><span class="chip chip-green">✓ Exceeded</span></td>
+          </tr>
+          <tr>
+            <td>Policy Active</td>
+            <td><span class="chip chip-green">✓ Yes</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Loss estimation -->
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:14px;font-size:15px">💰 Loss Estimation</div>
+        <table class="txn-table">
+          <tr>
+            <td>Normal Daily Earnings</td>
+            <td>₹800</td>
+          </tr>
+          <tr>
+            <td>Actual Earnings Today</td>
+            <td style="color:var(--red)">₹200</td>
+          </tr>
+          <tr>
+            <td>Estimated Income Loss</td>
+            <td style="font-weight:700">₹600</td>
+          </tr>
+          <tr>
+            <td>Plan Coverage (70%)</td>
+            <td style="color:var(--accent);font-weight:700">₹420</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Fraud checks -->
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:14px;font-size:15px">🔍 Fraud Detection</div>
+        <div class="claim-step">
+          <div class="step-check check-done">✓</div>
+          <div>
+            <div style="font-weight:500;font-size:14px">GPS Location Verified</div>
+            <div style="font-size:12px;color:var(--muted)">Worker in Bangalore Zone 3</div>
+          </div>
+        </div>
+        <div class="claim-step">
+          <div class="step-check check-done">✓</div>
+          <div>
+            <div style="font-weight:500;font-size:14px">Delivery Activity Checked</div>
+            <div style="font-size:12px;color:var(--muted)">Last delivery 2h ago — consistent</div>
+          </div>
+        </div>
+        <div class="claim-step">
+          <div class="step-check check-done">✓</div>
+          <div>
+            <div style="font-weight:500;font-size:14px">No Duplicate Claims</div>
+            <div style="font-size:12px;color:var(--muted)">First claim this disruption period</div>
+          </div>
+        </div>
+        <div class="claim-step">
+          <div class="step-check check-done">✓</div>
+          <div>
+            <div style="font-weight:500;font-size:14px">Anomaly Detection</div>
+            <div style="font-size:12px;color:var(--muted)">No suspicious patterns</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-card alert-success">
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--accent);margin-bottom:6px">🎉 Claim Approved!</div>
+        <div style="font-size:13px;color:var(--muted)">Payout of ₹420 has been initiated to your registered UPI ID.</div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('payout')">View Payout Confirmation →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 8: PAYOUT ===== -->
+<div class="screen" id="screen-payout">
+  <div class="mobile-wrap">
+    <div class="mobile-frame fade-in">
+      <div class="payout-hero">
+        <div class="payout-circle bounce-in">💸</div>
+        <div class="payout-amount">₹420</div>
+        <div style="font-size:18px;font-weight:600;margin-bottom:6px">Credited to UPI!</div>
+        <div style="font-size:14px;color:var(--muted)">raju.sharma@upi · via Razorpay</div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:14px;font-size:15px">📋 Transaction Details</div>
+        <table class="txn-table" style="width:100%">
+          <tr><td>Transaction ID</td><td>GS-2024-031820-0047</td></tr>
+          <tr><td>Claim ID</td><td>CLM-BLR-20240318</td></tr>
+          <tr><td>Event</td><td>Heavy Rainfall</td></tr>
+          <tr><td>Loss Estimated</td><td>₹600</td></tr>
+          <tr><td>Payout (70%)</td><td style="color:var(--accent)">₹420</td></tr>
+          <tr><td>Payment Mode</td><td>UPI (raju.sharma@upi)</td></tr>
+          <tr><td>Status</td><td><span class="chip chip-green">✓ Success</span></td></tr>
+          <tr><td>Processed At</td><td>Mar 20 · 3:47 PM</td></tr>
+          <tr><td>Processing Time</td><td style="color:var(--accent)">4 minutes 12 sec</td></tr>
+        </table>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card" style="text-align:center">
+          <div class="stat-label">Total Claims</div>
+          <div class="stat-value" style="color:var(--accent)">4</div>
+          <div class="stat-sub">this month</div>
+        </div>
+        <div class="stat-card" style="text-align:center">
+          <div class="stat-label">Total Received</div>
+          <div class="stat-value" style="color:var(--accent)">₹1,680</div>
+          <div class="stat-sub">March 2024</div>
+        </div>
+      </div>
+
+      <div class="alert-card alert-info">
+        <div style="font-size:13px;color:var(--blue)">📱 SMS sent to +91 98765 43210 · Save your transaction ID for records.</div>
+      </div>
+
+      <button class="btn-primary" onclick="showScreen('dashboard')">Back to Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN DASHBOARD ===== -->
+<div class="screen" id="screen-admin">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Overview</div>
+        <div class="sidebar-item active" onclick="adminTab('overview',this)">📊 Analytics</div>
+        <div class="sidebar-item" onclick="adminTab('pools',this)">💰 Insurance Pools</div>
+        <div class="sidebar-item" onclick="adminTab('claims',this)">📋 Claims</div>
+        <div class="sidebar-item" onclick="adminTab('fraud',this)">🔍 Fraud Detection</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">System</div>
+        <div class="sidebar-item">⚡ Triggers</div>
+        <div class="sidebar-item">🗺️ Risk Heatmap</div>
+        <div class="sidebar-item">👥 Workers</div>
+        <div class="sidebar-item">⚙️ Settings</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-content">
+      
+      <!-- OVERVIEW TAB -->
+      <div id="admin-overview">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div>
+            <h2 style="font-size:24px;font-weight:800">Admin Dashboard</h2>
+            <p style="color:var(--muted);font-size:13px">Real-time platform overview · Updated 2 min ago</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <span class="live-pulse"><div class="live-dot"></div>Live</span>
+            <button class="sim-btn" onclick="showScreen('monitor')">🔍 Monitor</button>
+          </div>
+        </div>
+
+        <div class="admin-grid-4">
+          <div class="admin-stat">
+            <div class="as-icon">👥</div>
+            <div class="as-value">12,847</div>
+            <div class="as-label">Active Workers</div>
+            <div class="as-change up">↑ 340 this week</div>
+          </div>
+          <div class="admin-stat">
+            <div class="as-icon">📋</div>
+            <div class="as-value">3,241</div>
+            <div class="as-label">Claims This Month</div>
+            <div class="as-change up">↑ 12% vs last month</div>
+          </div>
+          <div class="admin-stat">
+            <div class="as-icon">💸</div>
+            <div class="as-value">₹68.4L</div>
+            <div class="as-label">Total Payouts</div>
+            <div class="as-change down">↑ ₹8.2L this week</div>
+          </div>
+          <div class="admin-stat">
+            <div class="as-icon">🚨</div>
+            <div class="as-value">14</div>
+            <div class="as-label">Fraud Alerts</div>
+            <div class="as-change down">↑ 3 new today</div>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>Claims by Disruption Type</h3>
+                <p>March 2024 · 3,241 total claims</p>
+              </div>
+            </div>
+            <div style="position:relative;height:240px">
+              <canvas id="claimsTypeChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>Daily Claim Volume</h3>
+                <p>Last 7 days</p>
+              </div>
+            </div>
+            <div style="position:relative;height:240px">
+              <canvas id="dailyClaimsChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3>City-wise Risk Distribution</h3>
+              <p>Top 6 cities by claim frequency</p>
+            </div>
+          </div>
+          <div style="position:relative;height:260px">
+            <canvas id="cityRiskChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- POOLS TAB -->
+      <div id="admin-pools" style="display:none">
+        <div style="margin-bottom:24px">
+          <h2 style="font-size:24px;font-weight:800">Insurance Pool Monitoring</h2>
+          <p style="color:var(--muted);font-size:13px">Hybrid Regional + National Risk Pool System</p>
+        </div>
+
+        <div class="admin-grid-2" style="margin-bottom:20px">
+          <div class="admin-stat">
+            <div class="as-icon">🏘️</div>
+            <div class="as-value" style="color:var(--accent)">₹2.84Cr</div>
+            <div class="as-label">Regional Pool Total</div>
+            <div class="as-change up">70% of premiums</div>
+          </div>
+          <div class="admin-stat">
+            <div class="as-icon">🇮🇳</div>
+            <div class="as-value" style="color:var(--blue)">₹1.22Cr</div>
+            <div class="as-label">National Pool Total</div>
+            <div class="as-change up">30% of premiums</div>
+          </div>
+        </div>
+
+        <!-- Pool distribution visual -->
+        <div class="chart-card" style="margin-bottom:20px">
+          <div class="chart-card-head">
+            <div>
+              <h3>Premium Distribution Flow</h3>
+              <p>How your ₹40/week is allocated</p>
+            </div>
+          </div>
+          <div style="padding:20px 0">
+            <!-- Visual flow -->
+            <div style="display:flex;align-items:center;gap:0;justify-content:center;flex-wrap:wrap;gap:16px">
+              <div style="background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:16px 24px;text-align:center">
+                <div style="font-size:28px;margin-bottom:8px">💳</div>
+                <div style="font-size:20px;font-weight:800;font-family:'Syne',sans-serif">₹40</div>
+                <div style="font-size:12px;color:var(--muted)">Weekly Premium</div>
+              </div>
+              <div style="font-size:24px;color:var(--muted)">→</div>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.3);border-radius:14px;padding:12px 20px;text-align:center">
+                  <div style="font-size:20px;font-weight:800;font-family:'Syne',sans-serif;color:var(--accent)">₹28</div>
+                  <div style="font-size:12px;color:var(--muted)">Regional Pool (70%)</div>
+                  <div style="font-size:11px;color:var(--accent)">Small disruptions</div>
+                </div>
+                <div style="background:rgba(116,185,255,0.1);border:1px solid rgba(116,185,255,0.3);border-radius:14px;padding:12px 20px;text-align:center">
+                  <div style="font-size:20px;font-weight:800;font-family:'Syne',sans-serif;color:var(--blue)">₹12</div>
+                  <div style="font-size:12px;color:var(--muted)">National Pool (30%)</div>
+                  <div style="font-size:11px;color:var(--blue)">Large disasters</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pool-container">
+          <div class="pool-card">
+            <div class="pool-title">🏘️ Regional Pool — Bangalore</div>
+            <div class="pool-bar-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+                <span style="color:var(--muted)">Total Funds</span>
+                <span style="color:var(--accent);font-weight:600">₹48.2L</span>
+              </div>
+              <div class="pool-bar-track"><div class="pool-fill-r" style="width:65%"></div></div>
+            </div>
+            <div class="pool-bar-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+                <span style="color:var(--muted)">Claims Paid</span>
+                <span style="font-weight:600">₹31.4L</span>
+              </div>
+              <div class="pool-bar-track"><div class="pool-fill-r" style="width:40%"></div></div>
+            </div>
+            <div class="pool-bar-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+                <span style="color:var(--muted)">Reserve Balance</span>
+                <span style="color:var(--accent);font-weight:600">₹16.8L (35%)</span>
+              </div>
+              <div class="pool-bar-track"><div class="pool-fill-r" style="width:35%"></div></div>
+            </div>
+            <span class="chip chip-green" style="margin-top:8px">✓ Healthy</span>
+          </div>
+
+          <div class="pool-card">
+            <div class="pool-title">🇮🇳 National Pool</div>
+            <div class="pool-bar-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+                <span style="color:var(--muted)">Total Funds</span>
+                <span style="color:var(--blue);font-weight:600">₹1.22Cr</span>
+              </div>
+              <div class="pool-bar-track"><div class="pool-fill-n" style="width:80%"></div></div>
+            </div>
+            <div class="pool-bar-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+                <span style="color:var(--muted)">Deployed</span>
+                <span style="font-weight:600">₹28.4L</span>
+              </div>
+              <div class="pool-bar-track"><div class="pool-fill-n" style="width:23%"></div></div>
+            </div>
+            <div class="pool-bar-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+                <span style="color:var(--muted)">Reserve Balance</span>
+                <span style="color:var(--blue);font-weight:600">₹93.6L (77%)</span>
+              </div>
+              <div class="pool-bar-track"><div class="pool-fill-n" style="width:77%"></div></div>
+            </div>
+            <span class="chip chip-blue" style="margin-top:8px">✓ Strong Reserve</span>
+          </div>
+        </div>
+
+        <div class="chart-card" style="margin-top:20px">
+          <div class="chart-card-head"><div><h3>Pool Fund Flow</h3><p>Monthly inflows vs outflows</p></div></div>
+          <div style="position:relative;height:250px"><canvas id="poolFlowChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- CLAIMS TAB -->
+      <div id="admin-claims" style="display:none">
+        <div style="margin-bottom:24px">
+          <h2 style="font-size:24px;font-weight:800">Claims Dashboard</h2>
+          <p style="color:var(--muted);font-size:13px">March 2024 · 3,241 total claims</p>
+        </div>
+
+        <div class="admin-grid-3">
+          <div class="admin-stat">
+            <div class="as-value" style="color:var(--text)">3,241</div>
+            <div class="as-label">Total Claims</div>
+          </div>
+          <div class="admin-stat">
+            <div class="as-value" style="color:var(--accent)">2,987</div>
+            <div class="as-label">Approved (92%)</div>
+          </div>
+          <div class="admin-stat">
+            <div class="as-value" style="color:var(--red)">254</div>
+            <div class="as-label">Rejected (8%)</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-head"><div><h3>Claims by Event Type</h3><p>Breakdown this month</p></div></div>
+          <div style="position:relative;height:300px"><canvas id="claimsEventChart"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:16px;font-size:15px">Recent Claims</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Claim ID</th>
+                <th>Worker</th>
+                <th>City</th>
+                <th>Event</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-size:12px;color:var(--muted)">CLM-3241</td>
+                <td>Raju Sharma</td>
+                <td>Bangalore</td>
+                <td><span class="chip chip-blue" style="font-size:11px">🌧️ Rain</span></td>
+                <td style="color:var(--accent);font-weight:600">₹420</td>
+                <td><span class="chip chip-green" style="font-size:11px">Approved</span></td>
+                <td style="color:var(--muted);font-size:12px">2h ago</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;color:var(--muted)">CLM-3240</td>
+                <td>Priya Kumar</td>
+                <td>Mumbai</td>
+                <td><span class="chip chip-red" style="font-size:11px">💨 AQI</span></td>
+                <td style="color:var(--accent);font-weight:600">₹380</td>
+                <td><span class="chip chip-green" style="font-size:11px">Approved</span></td>
+                <td style="color:var(--muted);font-size:12px">3h ago</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;color:var(--muted)">CLM-3239</td>
+                <td>Amit Patel</td>
+                <td>Delhi</td>
+                <td><span class="chip chip-yellow" style="font-size:11px">🚫 Strike</span></td>
+                <td style="color:var(--red);font-weight:600">₹0</td>
+                <td><span class="chip chip-red" style="font-size:11px">Rejected</span></td>
+                <td style="color:var(--muted);font-size:12px">4h ago</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;color:var(--muted)">CLM-3238</td>
+                <td>Sunita Devi</td>
+                <td>Chennai</td>
+                <td><span class="chip chip-blue" style="font-size:11px">🌊 Flood</span></td>
+                <td style="color:var(--accent);font-weight:600">₹500</td>
+                <td><span class="chip chip-green" style="font-size:11px">Approved</span></td>
+                <td style="color:var(--muted);font-size:12px">5h ago</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;color:var(--muted)">CLM-3237</td>
+                <td>Vikram Singh</td>
+                <td>Hyderabad</td>
+                <td><span class="chip chip-blue" style="font-size:11px">🌧️ Rain</span></td>
+                <td style="color:var(--accent);font-weight:600">₹350</td>
+                <td><span class="chip chip-green" style="font-size:11px">Approved</span></td>
+                <td style="color:var(--muted);font-size:12px">6h ago</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FRAUD TAB -->
+      <div id="admin-fraud" style="display:none">
+        <div style="margin-bottom:24px">
+          <h2 style="font-size:24px;font-weight:800">Fraud Detection Panel</h2>
+          <p style="color:var(--muted);font-size:13px">AI-powered anomaly detection · 14 active alerts</p>
+        </div>
+
+        <div class="admin-grid-3">
+          <div class="admin-stat" style="border-color:rgba(225,112,85,0.3)">
+            <div class="as-icon">🔴</div>
+            <div class="as-value" style="color:var(--red)">3</div>
+            <div class="as-label">High Severity</div>
+          </div>
+          <div class="admin-stat" style="border-color:rgba(253,203,110,0.3)">
+            <div class="as-icon">🟡</div>
+            <div class="as-value" style="color:var(--yellow)">8</div>
+            <div class="as-label">Medium Severity</div>
+          </div>
+          <div class="admin-stat">
+            <div class="as-icon">🟢</div>
+            <div class="as-value" style="color:var(--accent)">3</div>
+            <div class="as-label">Low Severity</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:16px;font-size:15px">🚨 Active Alerts</div>
+          
+          <div class="fraud-item">
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <span style="font-weight:600;font-size:14px">GPS Mismatch Detected</span>
+                <span class="fraud-severity sev-high">HIGH</span>
+              </div>
+              <div style="font-size:13px;color:var(--muted)">Worker ID #W-4821 · Claimed Bangalore but GPS shows Mysore (82km away)</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">2 minutes ago</div>
+            </div>
+            <button class="sim-btn" style="font-size:12px">Review</button>
+          </div>
+
+          <div class="fraud-item">
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <span style="font-weight:600;font-size:14px">Duplicate Claim Attempt</span>
+                <span class="fraud-severity sev-high">HIGH</span>
+              </div>
+              <div style="font-size:13px;color:var(--muted)">Worker ID #W-2244 · 3 claims filed for same event from different devices</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">15 minutes ago</div>
+            </div>
+            <button class="sim-btn" style="font-size:12px">Review</button>
+          </div>
+
+          <div class="fraud-item">
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <span style="font-weight:600;font-size:14px">Inactive Worker Claim</span>
+                <span class="fraud-severity sev-med">MEDIUM</span>
+              </div>
+              <div style="font-size:13px;color:var(--muted)">Worker ID #W-8901 · No delivery activity in 72hrs but claiming disruption loss</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">1 hour ago</div>
+            </div>
+            <button class="sim-btn" style="font-size:12px">Review</button>
+          </div>
+
+          <div class="fraud-item">
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <span style="font-weight:600;font-size:14px">Abnormal Earnings Pattern</span>
+                <span class="fraud-severity sev-med">MEDIUM</span>
+              </div>
+              <div style="font-size:13px;color:var(--muted)">Worker ID #W-3319 · Reported 200% higher income on non-disruption days to inflate loss</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">3 hours ago</div>
+            </div>
+            <button class="sim-btn" style="font-size:12px">Review</button>
+          </div>
+
+          <div class="fraud-item">
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <span style="font-weight:600;font-size:14px">Unusual Claim Frequency</span>
+                <span class="fraud-severity sev-low">LOW</span>
+              </div>
+              <div style="font-size:13px;color:var(--muted)">Worker ID #W-5584 · 12 claims this month vs 3 avg for similar profile</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">6 hours ago</div>
+            </div>
+            <button class="sim-btn" style="font-size:12px">Review</button>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-head"><div><h3>Fraud Detection Rate</h3><p>AI model performance · 96.4% accuracy</p></div></div>
+          <div style="position:relative;height:240px"><canvas id="fraudChart"></canvas></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== ARCHITECTURE SCREEN ===== -->
+<div class="screen" id="screen-arch">
+  <div style="padding:28px;max-width:1200px;margin:0 auto">
+    <div style="margin-bottom:32px">
+      <h2 style="font-size:32px;font-weight:800;margin-bottom:8px">System Architecture</h2>
+      <p style="color:var(--muted)">Complete platform design — microservices + AI pipeline</p>
+    </div>
+
+    <!-- Full system flow -->
+    <div class="arch-grid">
+      <div class="arch-layer" style="border-color:rgba(0,212,170,0.3)">
+        <div class="arch-layer-title" style="color:var(--accent)">
+          <span style="width:10px;height:10px;background:var(--accent);border-radius:50%;display:inline-block"></span>
+          Frontend Layer
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" style="border-color:rgba(0,212,170,0.3)">📱 Worker Mobile App</div>
+          <div class="arch-node" style="border-color:rgba(0,212,170,0.3)">🖥️ Admin Web Dashboard</div>
+          <div class="arch-node" style="border-color:rgba(0,212,170,0.3)">📊 Analytics Portal</div>
+        </div>
+      </div>
+
+      <div class="arch-layer" style="border-color:rgba(116,185,255,0.3)">
+        <div class="arch-layer-title" style="color:var(--blue)">
+          <span style="width:10px;height:10px;background:var(--blue);border-radius:50%;display:inline-block"></span>
+          API Gateway & Auth
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" style="border-color:rgba(116,185,255,0.3)">🔀 API Gateway (Kong)</div>
+          <div class="arch-node" style="border-color:rgba(116,185,255,0.3)">🔐 Auth Service (JWT)</div>
+          <div class="arch-node" style="border-color:rgba(116,185,255,0.3)">🛡️ Rate Limiter</div>
+          <div class="arch-node" style="border-color:rgba(116,185,255,0.3)">📝 Request Logger</div>
+        </div>
+      </div>
+
+      <div class="arch-layer" style="border-color:rgba(162,155,254,0.3)">
+        <div class="arch-layer-title" style="color:var(--purple)">
+          <span style="width:10px;height:10px;background:var(--purple);border-radius:50%;display:inline-block"></span>
+          Core Services
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" style="border-color:rgba(162,155,254,0.3)">👤 User Service</div>
+          <div class="arch-node" style="border-color:rgba(162,155,254,0.3)">📋 Policy Service</div>
+          <div class="arch-node" style="border-color:rgba(162,155,254,0.3)">📄 Claim Engine</div>
+          <div class="arch-node" style="border-color:rgba(162,155,254,0.3)">💸 Payment Service</div>
+          <div class="arch-node" style="border-color:rgba(162,155,254,0.3)">💰 Financial Engine</div>
+          <div class="arch-node" style="border-color:rgba(162,155,254,0.3)">🏦 Payout System</div>
+        </div>
+      </div>
+
+      <div class="arch-layer" style="border-color:rgba(253,203,110,0.3)">
+        <div class="arch-layer-title" style="color:var(--yellow)">
+          <span style="width:10px;height:10px;background:var(--yellow);border-radius:50%;display:inline-block"></span>
+          AI & Intelligence Layer
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" style="border-color:rgba(253,203,110,0.3)">🤖 AI Risk Engine</div>
+          <div class="arch-node" style="border-color:rgba(253,203,110,0.3)">⚡ Parametric Trigger Engine</div>
+          <div class="arch-node" style="border-color:rgba(253,203,110,0.3)">🔍 Fraud Detection Engine</div>
+          <div class="arch-node" style="border-color:rgba(253,203,110,0.3)">📡 Event Monitoring System</div>
+        </div>
+      </div>
+
+      <div class="arch-layer" style="border-color:rgba(225,112,85,0.3)">
+        <div class="arch-layer-title" style="color:var(--red)">
+          <span style="width:10px;height:10px;background:var(--red);border-radius:50%;display:inline-block"></span>
+          External Integrations (Mock APIs)
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" style="border-color:rgba(225,112,85,0.3)">🌤️ OpenWeatherMap API</div>
+          <div class="arch-node" style="border-color:rgba(225,112,85,0.3)">💨 CPCB AQI API</div>
+          <div class="arch-node" style="border-color:rgba(225,112,85,0.3)">📦 Delivery Platform APIs</div>
+          <div class="arch-node" style="border-color:rgba(225,112,85,0.3)">📍 GPS Location API</div>
+          <div class="arch-node" style="border-color:rgba(225,112,85,0.3)">💳 Razorpay UPI API</div>
+          <div class="arch-node" style="border-color:rgba(225,112,85,0.3)">🚨 NDMA Alert API</div>
+        </div>
+      </div>
+
+      <div class="arch-layer" style="border-color:rgba(116,185,255,0.2)">
+        <div class="arch-layer-title" style="color:var(--blue)">
+          <span style="width:10px;height:10px;background:var(--blue);border-radius:50%;display:inline-block"></span>
+          Data Layer
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node">🗄️ MongoDB (Workers)</div>
+          <div class="arch-node">📊 TimescaleDB (Events)</div>
+          <div class="arch-node">⚡ Redis Cache</div>
+          <div class="arch-node">📨 Kafka (Event Stream)</div>
+          <div class="arch-node">🔍 Elasticsearch</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Flow -->
+    <div class="chart-card" style="margin-top:28px">
+      <div class="chart-card-head">
+        <div>
+          <h3>End-to-End System Flow</h3>
+          <p>From disruption detection to payout — typically under 10 minutes</p>
+        </div>
+      </div>
+
+      <div class="flow-wrap" style="padding:20px 0">
+        <div class="flow-step">
+          <div class="flow-icon-wrap" style="background:rgba(0,212,170,0.2);border:2px solid var(--accent)">🌧️</div>
+          <div class="flow-content">
+            <h4>Event Detection</h4>
+            <p>External APIs continuously monitored · Thresholds checked every 5 minutes</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon-wrap" style="background:rgba(253,203,110,0.2);border:2px solid var(--yellow)">⚡</div>
+          <div class="flow-content">
+            <h4>Parametric Trigger</h4>
+            <p>Rainfall > 50mm OR AQI > 300 OR Flood Alert → Trigger activated for affected zones</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon-wrap" style="background:rgba(116,185,255,0.2);border:2px solid var(--blue)">📍</div>
+          <div class="flow-content">
+            <h4>Worker Matching</h4>
+            <p>GPS-based zone matching · Active subscribers in affected area identified</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon-wrap" style="background:rgba(162,155,254,0.2);border:2px solid var(--purple)">🔍</div>
+          <div class="flow-content">
+            <h4>Fraud Detection</h4>
+            <p>GPS validation + activity check + duplicate detection → ML anomaly score</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon-wrap" style="background:rgba(225,112,85,0.2);border:2px solid var(--red)">📋</div>
+          <div class="flow-content">
+            <h4>Auto Claim Generation</h4>
+            <p>Loss calculated from earnings baseline · Claim auto-approved if fraud score < 0.3</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon-wrap" style="background:rgba(0,212,170,0.2);border:2px solid var(--accent)">💸</div>
+          <div class="flow-content">
+            <h4>Instant UPI Payout</h4>
+            <p>Razorpay API triggers UPI transfer · Worker notified via SMS + app notification</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMULATION PANEL -->
+<div id="sim-overlay" style="display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0" onclick="this.style.display='none'">
+  <div class="card fade-in" style="width:90%;max-width:400px;margin:0" onclick="event.stopPropagation()">
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:8px">⚡ Simulate Disruption</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Trigger an event and watch the full claim flow</div>
+    <div class="sim-btns" style="flex-direction:column">
+      <button class="sim-btn" style="width:100%;justify-content:center" onclick="triggerSimulation('rain')">🌧️ Heavy Rainfall Alert</button>
+      <button class="sim-btn" style="width:100%;justify-content:center" onclick="triggerSimulation('aqi')">💨 Severe AQI Spike (320+)</button>
+      <button class="sim-btn" style="width:100%;justify-content:center" onclick="triggerSimulation('flood')">🌊 Flood Warning Issued</button>
+      <button class="sim-btn" style="width:100%;justify-content:center" onclick="triggerSimulation('curfew')">🚫 City Curfew Declared</button>
+      <button class="sim-btn" style="width:100%;justify-content:center" onclick="triggerSimulation('strike')">✊ Transport Strike</button>
+    </div>
+    <button class="btn-ghost" style="margin-top:12px" onclick="document.getElementById('sim-overlay').style.display='none'">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ===== NAVIGATION =====
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const screens = ['onboard','register','risk','plan','dashboard','monitor','claim','payout','admin','arch'];
+    b.classList.toggle('active', screens[i] === name);
+  });
+}
+
+function adminTab(tab, el) {
+  document.querySelectorAll('#admin-overview,#admin-pools,#admin-claims,#admin-fraud').forEach(t => t.style.display = 'none');
+  document.getElementById('admin-' + tab).style.display = 'block';
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectPlan(el, level) {
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function activatePlan() {
+  showToast('✅ Plan activated! ₹40 debited via UPI. Coverage starts now.');
+  setTimeout(() => showScreen('dashboard'), 1500);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function runDemo() {
+  document.getElementById('sim-overlay').style.display = 'flex';
+}
+
+function triggerSimulation(type) {
+  document.getElementById('sim-overlay').style.display = 'none';
+  const msgs = {
+    rain: '🌧️ Heavy Rainfall detected — 82mm exceeded threshold! Claim triggered.',
+    aqi: '💨 AQI spike to 320! Severe pollution alert — payout processing.',
+    flood: '🌊 Flood warning issued — Zone 3 affected. Automatic claim started.',
+    curfew: '🚫 City curfew declared — all delivery halted. Claim approved.',
+    strike: '✊ Transport strike confirmed — earnings lost. Payout initiated.'
+  };
+  showToast(msgs[type]);
+  document.getElementById('claim-badge').style.display = 'inline';
+  setTimeout(() => showScreen('monitor'), 800);
+  setTimeout(() => {
+    showToast('🤖 Fraud check passed — Claim auto-approved!');
+    setTimeout(() => showScreen('claim'), 1000);
+  }, 3000);
+}
+
+// ===== CHARTS =====
+function initCharts() {
+  const gridColor = 'rgba(255,255,255,0.06)';
+  const textColor = 'rgba(240,244,255,0.5)';
+
+  // Earnings chart
+  if (document.getElementById('earningsChart')) {
+    new Chart(document.getElementById('earningsChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [
+          {
+            label: 'Earnings',
+            data: [800, 750, 200, 820, 300, 780, 820],
+            backgroundColor: '#1B6CA8',
+            borderRadius: 6,
+          },
+          {
+            label: 'Payout',
+            data: [0, 0, 420, 0, 380, 0, 0],
+            backgroundColor: '#00D4AA',
+            borderRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: textColor } },
+          y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => '₹' + v } }
+        }
+      }
+    });
+  }
+
+  // Claims type donut
+  if (document.getElementById('claimsTypeChart')) {
+    new Chart(document.getElementById('claimsTypeChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Rain','AQI','Flood','Strike','Curfew'],
+        datasets: [{
+          data: [1240, 720, 580, 480, 221],
+          backgroundColor: ['#1B6CA8','#E17055','#00D4AA','#FDCB6E','#A29BFE'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        cutout: '65%'
+      }
+    });
+  }
+
+  // Daily claims
+  if (document.getElementById('dailyClaimsChart')) {
+    new Chart(document.getElementById('dailyClaimsChart'), {
+      type: 'line',
+      data: {
+        labels: ['Mar 14','Mar 15','Mar 16','Mar 17','Mar 18','Mar 19','Mar 20'],
+        datasets: [{
+          label: 'Claims',
+          data: [320, 180, 240, 890, 420, 310, 420],
+          borderColor: '#00D4AA',
+          backgroundColor: 'rgba(0,212,170,0.1)',
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#00D4AA',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: textColor } },
+          y: { grid: { color: gridColor }, ticks: { color: textColor } }
+        }
+      }
+    });
+  }
+
+  // City risk
+  if (document.getElementById('cityRiskChart')) {
+    new Chart(document.getElementById('cityRiskChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Mumbai','Delhi','Bangalore','Chennai','Kolkata','Hyderabad'],
+        datasets: [{
+          label: 'Claims',
+          data: [840, 720, 610, 490, 380, 310],
+          backgroundColor: ['#E17055','#FDCB6E','#1B6CA8','#00D4AA','#A29BFE','#74B9FF'],
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: textColor } },
+          y: { grid: { color: gridColor }, ticks: { color: textColor } }
+        }
+      }
+    });
+  }
+
+  // Pool flow
+  if (document.getElementById('poolFlowChart')) {
+    new Chart(document.getElementById('poolFlowChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
+        datasets: [
+          {
+            label: 'Inflow (Premiums)',
+            data: [18.4, 22.1, 24.8, 28.2, 31.4, 34.6],
+            backgroundColor: '#00D4AA',
+            borderRadius: 4,
+          },
+          {
+            label: 'Outflow (Claims)',
+            data: [-10.2, -12.8, -18.4, -14.6, -22.1, -28.4],
+            backgroundColor: '#E17055',
+            borderRadius: 4,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: textColor } },
+          y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => '₹' + Math.abs(v) + 'L' } }
+        }
+      }
+    });
+  }
+
+  // Claims event chart
+  if (document.getElementById('claimsEventChart')) {
+    new Chart(document.getElementById('claimsEventChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Heavy Rain','AQI Alert','Flood','Strike','Curfew','Extreme Heat'],
+        datasets: [
+          { label: 'Approved', data: [1140, 680, 540, 430, 200, 0], backgroundColor: '#00D4AA', borderRadius: 4 },
+          { label: 'Rejected', data: [100, 40, 40, 50, 21, 0], backgroundColor: '#E17055', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: textColor }, stacked: true },
+          y: { grid: { color: gridColor }, ticks: { color: textColor }, stacked: true }
+        }
+      }
+    });
+  }
+
+  // Fraud chart
+  if (document.getElementById('fraudChart')) {
+    new Chart(document.getElementById('fraudChart'), {
+      type: 'line',
+      data: {
+        labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
+        datasets: [
+          {
+            label: 'Fraud Detected',
+            data: [8, 12, 18, 14, 10, 14],
+            borderColor: '#E17055',
+            backgroundColor: 'rgba(225,112,85,0.1)',
+            fill: true,
+            tension: 0.4,
+          },
+          {
+            label: 'False Positives',
+            data: [3, 2, 4, 2, 1, 2],
+            borderColor: '#FDCB6E',
+            backgroundColor: 'rgba(253,203,110,0.1)',
+            fill: true,
+            tension: 0.4,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: textColor } },
+          y: { grid: { color: gridColor }, ticks: { color: textColor } }
+        }
+      }
+    });
+  }
+}
+
+// Init on load
+window.addEventListener('load', () => {
+  setTimeout(initCharts, 300);
+});
+
+// Re-init charts when admin tab shown
+document.querySelector('[onclick="showScreen(\'admin\')"]').addEventListener('click', () => {
+  setTimeout(initCharts, 400);
+});
+</script>
+</body>
+</html>
